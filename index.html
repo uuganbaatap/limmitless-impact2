@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сэрэмж</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: Apple-ийн бүтээгдэхүүний танилцуулга шиг, цөөн үг, том дүрс
+   IDEA   нэг бүтээгдэхүүн, хоёр дэлгүүрийн цонх: техникийн (эрэгтэй) ба худалдааны апп (эмэгтэй)
+   PICTURE эрэгтэй: эргэдэг, задардаг 3D төхөөрөмж; эмэгтэй: 2D бүтээгдэхүүний зураг
+   COLOUR эрэгтэй: шөнийн хар, цагаан, галын улбар шар; эмэгтэй: цагаан, ойн ногоон, ягаан
+   TYPE   Inter, жин ба хэмжээгээр ялгана
+   LAYOUT дээд талд нэр + зураг, доош нь хэсэг бүр бүтэн өргөнөөр; утсан дээр нэг багана */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;font:17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+.band{padding:clamp(48px,7vw,112px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.scroll{overflow-x:auto}
+:focus-visible{outline:3px solid #ff6a2b;outline-offset:3px}
+
+/* ---------- gate ---------- */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0b0b0c;color:#f5f5f7;padding:24px;text-align:center}
+#gate[hidden]{display:none}
+#gate img{height:min(300px,34vh);width:auto;margin:0 auto 8px}
+#gate h1{font-size:clamp(40px,7vw,72px);font-weight:800}
+#gate p{color:#a1a1a6;margin:14px 0 30px;font-size:19px}
+.pick{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.pick button{min-width:170px;min-height:56px;border-radius:999px;border:0;font-size:19px;font-weight:600}
+.pick .m{background:#f5f5f7;color:#0b0b0c}
+.pick .f{background:#ff8fa3;color:#2a0b12}
+
+/* ---------- shared nav ---------- */
+nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px max(5vw,16px);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav b{font-size:19px;margin-right:auto}
+nav a{color:inherit;text-decoration:none;font-size:15px;opacity:.8}
+nav a:hover{opacity:1}
+
+/* ---------- men: dark, technical ---------- */
+#er{background:#0b0b0c;color:#f5f5f7}
+#er nav{background:rgba(11,11,12,.72)}
+#er .hero{text-align:center;padding-top:clamp(40px,6vw,80px);padding-bottom:0}
+#er .hero h1{font-size:clamp(48px,9vw,104px);font-weight:800}
+#er .hero p{font-size:clamp(19px,2.3vw,26px);color:#a1a1a6;margin-top:14px}
+.stage{position:relative;height:min(82vh,780px);min-height:460px;margin-top:8px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.stage .ctl{position:absolute;right:0;bottom:18px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;border:0;background:#ff6a2b;color:#140700;font-weight:600}
+.btn.ghost{background:#2a2a2d;color:#f5f5f7}
+.hint{color:#86868b;font-size:14px}
+#layers{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:12px;transition:opacity .4s}
+#layers.off{opacity:.35}
+#layers div{background:#161618;border-radius:16px;padding:14px 16px;font-size:15px;color:#c7c7cc}
+#layers b{display:block;color:#f5f5f7;font-size:16px}
+.big{font-size:clamp(34px,5vw,56px);font-weight:700}
+.lead{color:#a1a1a6;font-size:20px;max-width:46ch;margin-top:14px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:44px;border-radius:24px;overflow:hidden}
+.flow div{background:#161618;padding:26px 22px}
+.flow i{font-style:normal;color:#ff6a2b;font-weight:700;font-size:14px}
+.flow h3{font-size:22px;margin:8px 0 8px}
+.flow p{color:#a1a1a6;font-size:15px}
+.phys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:44px}
+.phys div{border-top:1px solid #333336;padding-top:18px}
+.phys h3{font-size:22px}
+.phys p{color:#a1a1a6;font-size:16px;margin-top:8px}
+.phys code{display:inline-block;margin-top:10px;color:#ffb48a;font:15px/1.4 ui-monospace,Menlo,monospace}
+.bp{background:#fff;border-radius:24px;padding:12px;margin-top:40px}
+table{border-collapse:collapse;width:100%;margin-top:32px;font-size:16px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid #2a2a2d;vertical-align:top}
+th{color:#86868b;font-weight:500;width:34%}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:start}
+.calc label{display:block;font-size:15px;color:#c7c7cc;margin:18px 0 8px}
+.calc label:first-child{margin-top:0}
+.calc output{float:right;color:#f5f5f7;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;accent-color:#ff6a2b;height:32px}
+.res{background:#161618;border-radius:24px;padding:28px}
+.res .tot{font-size:clamp(36px,5vw,56px);font-weight:800;color:#ff6a2b;white-space:nowrap}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:20px 0 0;font-size:16px}
+.res dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.res dt{color:#a1a1a6}
+.note{color:#86868b;font-size:14px;margin-top:16px}
+
+/* ---------- women: light, shopping app ---------- */
+#em{background:#f6f4ef;color:#1d1d1f}
+#em nav{background:rgba(246,244,239,.8)}
+.shop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding-top:clamp(24px,4vw,56px)}
+.prod img{max-height:560px;margin:0 auto}
+.prod{background:linear-gradient(160deg,#ffffff,#e9efe8);border-radius:32px;padding:clamp(16px,3vw,40px);position:relative}
+.prod .tag{position:absolute;top:20px;left:20px;background:#1f6f4a;color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.buy h1{font-size:clamp(40px,6vw,64px);font-weight:800}
+.buy .sub{color:#5c5c60;font-size:19px;margin-top:10px}
+.stars{color:#1f6f4a;font-weight:600;margin-top:14px;font-size:15px}
+.price{font-size:34px;font-weight:800;margin-top:20px;white-space:nowrap}
+.price small{font-size:15px;color:#6e6e73;font-weight:500}
+.qty{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.qty .step{display:flex;align-items:center;background:#fff;border-radius:999px;border:1px solid #d9d6cd}
+.qty .step button{width:48px;height:48px;border:0;background:none;font-size:22px;color:#1f6f4a}
+.qty .step span{min-width:30px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cta{min-height:52px;padding:0 28px;border-radius:999px;border:0;background:#1f6f4a;color:#fff;font-weight:700;font-size:17px}
+.cart{margin-top:18px;background:#fff;border-radius:20px;padding:16px 18px;font-size:16px;color:#3a3a3c}
+.cart b{color:#1f6f4a}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+.perk{background:#fff;border-radius:24px;padding:22px;display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start}
+.perk svg{width:56px;height:56px}
+.perk h3{font-size:19px}
+.perk p{color:#5c5c60;font-size:15px;margin-top:6px}
+#em h2{font-size:clamp(30px,4vw,44px);font-weight:800}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.steps div{background:#ffd6e0;border-radius:24px;padding:24px}
+.steps b{display:block;font-size:40px;color:#b3123a;line-height:1}
+.steps p{margin-top:10px;font-size:16px}
+#em .note{color:#6e6e73}
+footer{padding:28px max(5vw,16px);font-size:14px;opacity:.7}
+
+.sat{margin-top:40px;border-radius:32px;width:100%}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 0;padding:0;list-style:none;font-size:15px;color:#c7c7cc}
+.legend li{display:flex;gap:10px;align-items:flex-start}
+.legend b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#0b0b0c;font-size:14px}
+.ai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:start}
+.score{font-size:clamp(56px,8vw,96px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.cls{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;font-weight:700;color:#0b0b0c}
+.meter{height:12px;border-radius:6px;margin-top:18px;background:linear-gradient(90deg,#3a3f3a,#ffd166 35%,#ff6a2b 62%,#d62828);position:relative}
+.meter i{position:absolute;top:-6px;width:4px;height:24px;border-radius:2px;background:#f5f5f7;transform:translateX(-2px);transition:left .3s}
+.map{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;margin-top:24px;max-width:860px}
+.crews span{white-space:nowrap}
+.map i{aspect-ratio:1;border-radius:4px;position:relative;font:700 12px/1 Inter,sans-serif;font-style:normal;color:#0b0b0c;display:grid;place-items:center}
+.map i.c{outline:3px solid #f5f5f7;outline-offset:1px;z-index:1}
+.keys{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:14px;color:#a1a1a6}
+.keys span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px;background:var(--c)}
+.crews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.crews div{background:#161618;border-radius:16px;padding:16px;font-size:15px;color:#c7c7cc}
+.crews b{display:block;color:#f5f5f7;font-size:17px}
+.bugs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.bugs div{background:#fff;border-radius:24px;padding:22px}
+.bugs svg{width:56px;height:56px}
+.bugs h3{font-size:19px;margin-top:12px}
+.bugs p{color:#5c5c60;font-size:15px;margin-top:6px}
+.wk{background:#fff;border-radius:24px;padding:24px;margin-top:16px}
+.wk h3{font-size:19px}
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;align-items:end;height:170px;margin-top:18px}
+.bars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;color:#6e6e73}
+.bars i{display:block;border-radius:8px 8px 4px 4px;background:#cfe3d6;margin-bottom:6px}
+.bars i.up{background:#b3123a}
+.wk .msg{margin-top:14px;font-size:16px}
+.wk .msg b{color:#b3123a}
+.coupon{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#ffd6e0;color:#b3123a;border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px}
+.coupon[hidden]{display:none}
+.price s{font-size:18px;color:#8e8e93;font-weight:500;margin-left:6px}
+.opt{margin-top:18px}
+.opt h3{font-size:15px;font-weight:600;color:#3a3a3c}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid #d9d6cd;background:#fff;color:#1d1d1f;font-size:15px}
+.chips button[aria-pressed=true]{border-color:#1f6f4a;background:#e7f3ec;color:#1f6f4a;font-weight:700}
+.chips small{color:#6e6e73;font-weight:500;margin-left:4px}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(10,10,12,.55);display:grid;place-items:center;padding:16px}
+.ov[hidden]{display:none}
+.sheet{background:#fff;color:#1d1d1f;border-radius:28px;padding:28px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}
+.sheet h2{font-size:28px;font-weight:800}
+.sheet p{color:#5c5c60;margin-top:8px}
+.wheel{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:20px auto 10px}
+.wheel svg{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.8,.18,1)}
+.wheel::after{content:"";position:absolute;left:50%;top:-6px;transform:translateX(-50%);border:14px solid transparent;border-top:24px solid #1d1d1f;border-bottom:0}
+.sheet .cta{width:100%;margin-top:14px}
+.sheet .link{background:none;border:0;color:#6e6e73;margin-top:10px;min-height:44px;text-decoration:underline}
+.sum{text-align:left;margin-top:18px;display:grid;grid-template-columns:1fr auto;gap:8px 16px;font-size:16px}
+.sum dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sum .t{font-weight:800;font-size:20px;border-top:1px solid #e5e2da;padding-top:10px}
+.ok{width:72px;height:72px;margin:0 auto 8px}
+.secret{background:#1d1d1f;color:#f5f5f7}
+.secret h2{color:#f5f5f7}
+.secret .lead2{color:#c7c7cc;margin-top:8px;font-size:18px}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:center;margin-top:20px}
+.sgrid .wheel::after{border-top-color:#ff8fa3}
+.said{font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.15;min-height:3.5em;color:#ffd6e0;text-wrap:balance}
+.said.pop{animation:pop .5s ease-out}
+.fmode>section:not(.future),.fmode>#layers{display:none}
+/* men's civic page switches from ember orange to blue: a different kind of work */
+#er{transition:background-color .6s}
+#er.fmode{background:#06122b}
+#er.fmode nav{background:rgba(6,18,43,.8)}
+#er.fmode .warnbar{background:#0b2350;color:#a9c8ff;border-color:#2f7bff}
+#er.fmode .back,#er.fmode .fsite .url{color:#6fa8ff}
+#er.fmode .fsite{background:#0d1d3d}
+#er.fmode .fsite .ex{background:#12284f;color:#bcd6ff}
+#er.fmode .fsite .go{background:#2f7bff;color:#fff}
+#er.fmode .story,#er.fmode .tips,#er.fmode .fsite .what,#er.fmode .fsite li{color:#c3d3ee}
+#er.fmode :focus-visible{outline-color:#6fa8ff}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;font-weight:700;text-decoration:none}
+#er .back{color:#ff8a57}
+#em .back{color:#b3123a}
+.fut{border:0;background:none;padding:4px 2px;margin-left:6px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;min-height:32px}
+#er .fut{color:#ff6a2b;text-decoration:underline;text-underline-offset:4px}
+#em .fut{color:#b3123a;text-decoration:underline;text-underline-offset:4px}
+.codein{display:block;width:180px;margin:18px auto 0;font:800 36px/1 Inter,sans-serif;letter-spacing:.4em;text-align:center;padding:12px 0 12px .4em;border:2px solid #d9d6cd;border-radius:16px;color:#1d1d1f;background:#fff}
+.codein:focus{outline:none;border-color:#1f6f4a}
+.codeerr{color:#b3123a!important;min-height:1.5em;font-weight:600}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.warnbar{border-radius:16px;padding:14px 18px;font-weight:700;font-size:16px;margin-bottom:28px}
+#er .warnbar{background:#2a1408;color:#ffb48a;border:1px solid #ff6a2b}
+#em .warnbar{background:#ffd6e0;color:#7a0c27}
+.story{max-width:760px;margin-top:18px;display:grid;gap:12px;font-size:19px}
+#er .story{color:#c7c7cc}
+#er .story b{color:#f5f5f7}
+.fsites{display:grid;gap:20px;margin-top:36px}
+.fsite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:24px;align-items:start;border-radius:24px;padding:22px}
+#er .fsite{background:#161618}
+#em .fsite{background:#fff}
+.fsite img{border-radius:14px;width:100%;border:1px solid rgba(128,128,128,.25)}
+.fsite h3{font-size:24px}
+.fsite .url{font-size:15px;font-weight:600;word-break:break-all}
+#er .fsite .url{color:#ff8a57}
+#em .fsite .url{color:#1f6f4a}
+.fsite .what{margin-top:10px;font-size:16px}
+#er .fsite .what,#er .fsite li{color:#c7c7cc}
+#em .fsite .what,#em .fsite li{color:#3a3a3c}
+.fsite ol{margin:12px 0 0;padding-left:22px;font-size:15px;display:grid;gap:6px}
+.fsite .ex{margin-top:14px;border-radius:12px;padding:12px 14px;font-size:15px}
+#er .fsite .ex{background:#222225;color:#ffd166}
+#em .fsite .ex{background:#e7f3ec;color:#14523a}
+.fsite .go{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:999px;font-weight:700;text-decoration:none}
+#er .fsite .go{background:#ff6a2b;color:#140700}
+#em .fsite .go{background:#b3123a;color:#fff}
+.tipsh{font-size:24px;margin-top:44px}
+.tips{margin:14px 0 0;padding-left:22px;display:grid;gap:8px;font-size:16px;max-width:760px}
+#er .tips{color:#c7c7cc}
+.uu{border:0;background:none;font:inherit;font-weight:800;color:#b3123a;cursor:pointer;padding:6px 2px;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+.din{background:radial-gradient(circle at 50% 0,#4a1028,#1a0710 70%);color:#ffe9ef}
+.din h2{color:#ffd6e0}
+.din p{color:#f3c3d0}
+.din .wheel::after{border-top-color:#ffd166}
+.din .cta{background:#ffd166;color:#2a0b12}
+.din .link{color:#f3c3d0}
+.dkeys{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;color:#f3c3d0}
+.dkeys span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dkeys .k1::before{background:#ffd166}
+.dkeys .k2::before{background:#7a0c27}
+.dkeys .k3::before{background:#ff8fa3}
+.dres{min-height:3em;font-size:20px;font-weight:800;color:#ffe9ef!important;margin-top:12px}
+.dres.win{color:#ffd166!important;font-size:24px}
+.letter{margin:14px auto 6px;max-width:380px;background:#fff8ec;color:#3a1020;border-radius:14px;padding:22px 22px 18px;text-align:left;box-shadow:0 18px 50px rgba(0,0,0,.45);border-top:6px solid #ffd166;animation:lin .7s cubic-bezier(.2,.9,.3,1.2)}
+.letter *{color:#3a1020!important}
+.letter h3{margin:0 0 6px;font-size:28px;text-align:center}
+.letter p{margin:8px 0;font-size:16px;line-height:1.5}
+.letter .sig{text-align:right;font-style:italic;margin-top:14px}
+@keyframes lin{from{opacity:0;transform:translateY(30px) scale(.9)}}
+@media (prefers-reduced-motion:reduce){.letter{animation:none}}
+.fx{position:fixed;left:0;top:0;z-index:40;pointer-events:none;font-size:28px;line-height:1;will-change:transform,opacity}
+.flash{position:fixed;inset:0;z-index:39;pointer-events:none;background:radial-gradient(circle at var(--x) var(--y),rgba(255,143,163,.75),rgba(255,214,224,.25) 40%,transparent 70%)}
+.sgrid .wheel.spinning{animation:glow .6s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 6px #ff8fa3)}to{filter:drop-shadow(0 0 28px #ff4d79)}}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+.secret .cta{background:#ff8fa3;color:#2a0b12;margin-top:18px}
+@media(max-width:760px){.fsite{grid-template-columns:minmax(0,1fr)}.sgrid{grid-template-columns:minmax(0,1fr)}.bugs{grid-template-columns:repeat(2,minmax(0,1fr))}.flow,.phys,.calc,.shop,.steps,.perks,.legend,.ai,.crews{grid-template-columns:minmax(0,1fr)}nav a{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#layers{transition:none}}
+</style>
+</head>
+<body>
+
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gq">
+  <div>
+    <img src="device-2d.svg" alt="">
+    <h1 id="gq">Сэрэмж</h1>
+    <p>Эхлээд хэлээрэй, та эрэгтэй юу, эмэгтэй юу?</p>
+    <div class="pick">
+      <button class="m" data-go="er">Эрэгтэй</button>
+      <button class="f" data-go="em">Эмэгтэй</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= ЭРЭГТЭЙ ================= -->
+<main id="er" hidden>
+  <nav aria-label="Цэс">
+    <b>Сэрэмж</b>
+    <a href="#er-how">Хэрхэн ажилладаг</a><a href="#er-ai">AI</a><a href="#er-phys">Физик</a><a href="#er-spec">Үзүүлэлт</a><a href="#er-cost">Өртөг</a>
+  </nav>
+
+  <section class="band hero">
+    <h1>Сэрэмж</h1>
+    <p>Ой галд автахаас өмнө мэднэ.</p>
+    <div class="stage">
+      <canvas id="c3d" aria-label="Сэрэмж станцын 3D загвар. Чирж эргүүлнэ."></canvas>
+      <div class="ctl">
+        <button class="btn" id="xp" aria-pressed="false">Задлаж харах</button>
+        <span class="hint">Чирж эргүүлээрэй</span>
+      </div>
+    </div>
+  </section>
+  <div id="layers" class="off" aria-label="Төхөөрөмжийн давхаргууд">
+    <div><b>Дохио илгээгч антен</b>Шонгийн оройд. 7 хоногт нэг удаа хиймэл дагуул руу өгөгдөл илгээнэ.</div>
+    <div><b>Дохио хүлээн авагч таваг</b>Дагуулаас ирэх хариу, тохиргоог хүлээн авна.</div>
+    <div><b>Нарны хавтан</b>Өдрийн гэрлээр газар доорх батарейг цэнэглэнэ.</div>
+    <div><b>Мэдрэгчүүд</b>Салхи хэмжигч, чийгшил ба температур хэмжигч, шавж мэдрэгч.</div>
+    <div><b>Батарей</b>Газраас 1 м гүнд булсан тул өвлийн хүйтэн, галаас хамгаалагдана.</div>
+  </div>
+
+  <section class="band" id="er-how">
+    <div class="wrap">
+      <h2 class="big">Ойгоос сансар, сансраас гал унтраагч руу.</h2>
+      <p class="lead">Станц өөрөө шийдвэр гаргахгүй. Олон зуун станцын өгөгдлийг AI нэгтгэж, хаана гал гарах магадлал хамгийн өндөр байгааг харуулна.</p>
+      <img class="sat" src="satellite-link.svg" alt="Станцаас хиймэл дагуул руу дохио илгээж, дагуулаас төв сервер рүү дамжиж, хариу станцын тавгаар буцаж ирэх нь">
+      <ol class="legend">
+        <li><b style="background:#ff6a2b">1</b>Станц 7 хоногийн өгөгдлөө антенаар дагуул руу илгээнэ.</li>
+        <li><b style="background:#6f9cff">2</b>Дагуул газрын хүлээн авах станц руу дамжуулна.</li>
+        <li><b style="background:#f5f5f7">3</b>Төв сервер дээр AI бүх станцын өгөгдлийг боловсруулна.</li>
+        <li><b style="background:#3ddc84">4</b>Хүлээн авсныг батлах дохио, шинэ тохиргоо станцын тавгаар буцаж ирнэ.</li>
+      </ol>
+      <div class="flow">
+        <div><i>1</i><h3>Хэмжинэ</h3><p>Цаг тутам салхи, чийгшил, температур, хортон шавьжны үнэрийг бүртгэнэ.</p></div>
+        <div><i>2</i><h3>Илгээнэ</h3><p>7 хоног тутам 168 хэмжилтээ шахаж, нам орбитын хиймэл дагуул руу нэг богино дохиогоор явуулна.</p></div>
+        <div><i>3</i><h3>Тооцоолно</h3><p>Төв сервер дээрх AI бүх цэгийг харьцуулж, галын эрсдэлийн газрын зураг гаргана.</p></div>
+        <div><i>4</i><h3>Урьдчилна</h3><p>Эрсдэл өндөр газарт гал унтраах хүч, хэрэгслийг урьдчилж байршуулна.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="er-ai">
+    <div class="wrap">
+      <h2 class="big">AI галын эрсдэлийг хэрхэн тооцоолох вэ.</h2>
+      <p class="lead">Станц бүрийн 7 хоногийн өгөгдлөөс AI дөрвөн шинж гаргаж, 0–100 онооны эрсдэл тооцно. Оноо өндөр бүсүүд газрын зураг дээр тодорч, гал унтраах хүчийг тэнд урьдчилж байршуулна.</p>
+      <div class="flow">
+        <div><i>1</i><h3>Цэвэрлэнэ</h3><p>Алдаатай, дутуу хэмжилтийг шүүж, станцуудыг байршлаар нь нэгтгэнэ.</p></div>
+        <div><i>2</i><h3>Шинж гаргана</h3><p>7 хоногийн хамгийн их температур, хамгийн бага чийгшил, дундаж салхи, шавжны индекс.</p></div>
+        <div><i>3</i><h3>Оноо өгнө</h3><p>Шинж бүрийг жинлэж нэмнэ. Жинхэнэ системд жинг өмнөх галын түүхээс AI суралцана.</p></div>
+        <div><i>4</i><h3>Хуваарилна</h3><p>Хамгийн өндөр оноотой бүсүүдэд гал унтраах анги, хэрэгслийг ойртуулна.</p></div>
+      </div>
+      <div class="ai">
+        <div class="calc" style="display:block;margin:0">
+          <label for="aT">Хамгийн их температур <output id="aTO"></output></label>
+          <input id="aT" type="range" min="0" max="40" step="1" value="28">
+          <label for="aH">Хамгийн бага чийгшил <output id="aHO"></output></label>
+          <input id="aH" type="range" min="5" max="100" step="1" value="25">
+          <label for="aW">Дундаж салхи <output id="aWO"></output></label>
+          <input id="aW" type="range" min="0" max="20" step="0.5" value="8">
+          <label for="aI">Шавжны индекс (хатсан мод) <output id="aIO"></output></label>
+          <input id="aI" type="range" min="0" max="10" step="1" value="6">
+        </div>
+        <div class="res" aria-live="polite">
+          <div class="hint">Энэ станцын эрсдэлийн оноо</div>
+          <div class="score" id="sc"></div>
+          <span class="cls" id="scl"></span>
+          <div class="meter"><i id="scm"></i></div>
+          <dl id="sw"></dl>
+        </div>
+      </div>
+      <h3 style="font-size:26px;margin-top:56px">Эрсдэлийн газрын зураг, жишээ бүс</h3>
+      <div class="map" id="map" role="img" aria-label="16×9 нүдтэй жишээ ойн бүсийн галын эрсдэлийн зураг"></div>
+      <div class="keys"><span style="--c:#3a3f3a">Бага, 0–24</span><span style="--c:#ffd166">Дунд, 25–49</span><span style="--c:#ff6a2b">Өндөр, 50–74</span><span style="--c:#d62828">Маш өндөр, 75+</span><span style="--c:transparent;outline:0">Цагаан хүрээ: анги байршуулах</span></div>
+      <div class="crews" id="crews"></div>
+      <p class="note">Жишээ өгөгдөл. Томьёо ба жин нь таамаг: оноо = 100 × (0.35·T + 0.30·(1 − чийгшил) + 0.25·салхи + 0.10·шавж), шинж бүрийг 0–1 болгож хэмжсэн (T/35 °C, салхи/15 м/с, шавж/10).</p>
+    </div>
+  </section>
+
+  <section class="band" id="er-phys">
+    <div class="wrap">
+      <h2 class="big">Физик ажиллах зарчим.</h2>
+      <div class="phys">
+        <div><h3>Нарны эрчим хүч</h3><p>Хагас дамжуулагч хавтан гэрлийн фотоныг цахилгаан гүйдэл болгоно. 0.5 м² хавтан ≈20% ашигт үйлтэй. Илүүдэл нь газар доорх батарейд хуримтлагдана.</p><code>P = E·A·η ≈ 1000·0.5·0.2 ≈ 100 Вт</code></div>
+        <div><h3>Салхи</h3><p>Салхи аягануудыг эргүүлнэ. Эргэлтийн хурд салхины хурдтай шууд пропорциональ. Галын тархалтыг салхи шийддэг тул хамгийн чухал хэмжилтийн нэг.</p><code>v ≈ k·ω·r</code></div>
+        <div><h3>Температур</h3><p>Чийгшил хэмжигчийн хавтгай хамгаалалт дотор байрлана. Мэдрэгчийн эсэргүүцэл температураас хамаарч өөрчлөгдөнө. Хэлхээ тэр өөрчлөлтийг хэмждэг.</p><code>R(T) = R₀·(1 + α·ΔT)</code></div>
+        <div><h3>Чийгшил</h3><p>Хоёр ялтасны хоорондох полимер агаарын чийгийг шингээхэд конденсаторын багтаамж өсөнө.</p><code>C = ε·A / d,  ε чийгээр өснө</code></div>
+        <div><h3>Шавж мэдрэгч</h3><p>Хортон шавж үржих үедээ тусгай үнэр (феромон) ялгаруулдаг. Мэдрэгчийн халсан металл-ислийн давхарга дээр тэр бодис наалдахад цахилгаан эсэргүүцэл нь буурч, үнэр хэр их байгааг харуулна. Үнэр 7 хоног дараалан өсвөл шавж олширч байна гэсэн үг. Мэдрэгчийн нарийн ажиллагаа санааны түвшинд.</p><code>Rагаар / Rүнэр ↑  →  концентраци ↑</code></div>
+      </div>
+      <img class="bp" src="device-blueprint.svg" alt="Сэрэмж станцын хэсгүүдийн нэртэй, хэмжээтэй зураг">
+    </div>
+  </section>
+
+  <section class="band" id="er-spec">
+    <div class="wrap">
+      <h2 class="big">Үзүүлэлт.</h2>
+      <div class="scroll"><table>
+        <tr><th>Хэмжээ</th><td>Шон газраас дээш ≈ 3 м, орой дээр антен ≈ 0.8 м (таамаг)</td></tr>
+        <tr><th>Батарей</th><td>Газраас 1 м гүнд, шонгоор кабель явна</td></tr>
+        <tr><th>Мэдрэгч</th><td>Салхины хурд ба чиг, чийгшил, температур, хортон шавьжны үнэр (дэгдэмхий бодис)</td></tr>
+        <tr><th>Хэмжих давтамж</th><td>Цагт 1 удаа, 7 хоногт 168 хэмжилт</td></tr>
+        <tr><th>Холбоо</th><td>Антенаар хиймэл дагуул руу 7 хоногт 1 илгээнэ, тавгаар хариу хүлээн авна</td></tr>
+        <tr><th>Эрчим хүч</th><td>Нарны хавтан ≈ 0.5 м², газар доорх батарей</td></tr>
+        <tr><th>Ажиллах орчин</th><td>−40 °C … +50 °C, бороо, цасанд тэсвэртэй</td></tr>
+        <tr><th>Төлөв</th><td>Санаа, загвар шатанд. Тоонууд нь урьдчилсан тооцоо.</td></tr>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="band" id="er-cost">
+    <div class="wrap">
+      <h2 class="big">Байршуулах өртөг.</h2>
+      <div class="calc">
+        <div>
+          <label for="area">Хамрах ойн талбай <output id="areaO"></output></label>
+          <input id="area" type="range" min="10" max="5000" step="10" value="500">
+          <label for="dens">100 км² тутамд станц <output id="densO"></output></label>
+          <input id="dens" type="range" min="1" max="30" step="1" value="10">
+          <label for="yrs">Хугацаа <output id="yrsO"></output></label>
+          <input id="yrs" type="range" min="1" max="10" step="1" value="5">
+        </div>
+        <div class="res" aria-live="polite">
+          <div class="hint">Нийт өртөг</div>
+          <div class="tot" id="tot"></div>
+          <dl id="brk"></dl>
+        </div>
+      </div>
+      <p class="note">Таамаг үнэ: станц 2 000 000₮, суурилуулалт 400 000₮, дагуулын холбоо жилд 150 000₮ нэг станцад. Бодит үнийг үйлдвэрлэгчээс тодруулна. <button class="fut" data-future>Ирээдүйг өөрчил</button></p>
+    </div>
+  </section>
+  <section class="band future" id="fut-er" hidden>
+    <div class="wrap">
+      <a class="back" href="#er">← Сэрэмж рүү буцах</a>
+      <p class="warnbar" role="note">Анхаар: энд таны хийх бүх зүйл улсын ирээдүйд хамаатай. Бодолтой, хариуцлагатай хандаарай.</p>
+      <h2 class="big">Ирээдүйг өөрчлөх түлхүүр</h2>
+      <div class="story">
+        <p>Би энэ санаа дэлхийд аль хэдийн байгааг судалж мэдсэн. Тэгээд өөрөөсөө асуусан: <b>яагаад Монголд байхгүй байна вэ?</b></p>
+        <p>Хариулт нь санаа, инноваци дутсандаа биш. Хаалгыг нээх түлхүүр нь иргэн бид төрд зөв шаардлага тавьж, түүнийгээ улсын бодлогод тусгуулах явдал юм.</p>
+        <p>Үүнийг хийх 4 хэрэгсэл аль хэдийн таны гарт байна.</p>
+      </div>
+      <div class="fsites" data-sites></div>
+      <h3 class="tipsh">Хүчтэй шаардлага хэрхэн бичих вэ</h3>
+      <ol class="tips">
+        <li><b>Асуудлаа тодорхой бич.</b> Юу, хаана, хэнд нөлөөлж байгааг нэг өгүүлбэрээр.</li>
+        <li><b>Баримтаар нотол.</b> Тоо, зураг, хэмжилт. Сэрэмжийн өгөгдөл яг ийм баримт болно.</li>
+        <li><b>Шийдлээ санал болго.</b> Зөвхөн гомдол биш, юу хийхийг хүсэж байгаагаа бич.</li>
+        <li><b>Олон хүнээр дэмжүүл.</b> Хуваалц, найз нөхөд, хамт олноо урь.</li>
+        <li><b>Явцыг нь хянаж, дахин асуу.</b> Хариу ирэх хүртэл орхихгүй.</li>
+      </ol>
+    </div>
+  </section>
+  <footer>Сэрэмж · санааны танилцуулга, 2026</footer>
+</main>
+
+<!-- ================= ЭМЭГТЭЙ ================= -->
+<main id="em" hidden>
+  <nav aria-label="Цэс">
+    <b>Сэрэмж</b>
+    <a href="#em-perks">Ашиг тус</a><a href="#em-bugs">Шавжны үржил</a><a href="#em-steps">Яаж ажилладаг</a>
+  </nav>
+
+  <section class="band">
+    <div class="wrap shop">
+      <div class="prod"><span class="tag">Шинэ</span><img src="device-2d.svg" alt="Сэрэмж станц: шон дээр антен, нарны хавтан, таваг, мэдрэгчүүд, газар доор батарей"></div>
+      <div class="buy">
+        <h1>Сэрэмж</h1>
+        <p class="sub">Ойд суулгадаг хамгаалагч станц. Нарны гэрлээр ажиллаж, ой модыг галаас хамгаална.</p>
+        <p class="stars">Нарны эрчим хүч · Утасгүй · Засвар үйлчилгээгүй</p>
+        <p class="price"><span id="pNow"></span><s id="pOld" hidden></s> <small>/ нэг станц</small></p>
+        <p class="coupon" id="cpChip" hidden></p>
+        <div class="opt"><h3>Дохио хүлээн авагч таваг</h3><div class="chips" data-k="dish"><button aria-pressed="true" data-v="250000">Тийм <small>+250 000₮</small></button><button aria-pressed="false" data-v="0">Үгүй</button></div></div>
+        <div class="opt"><h3>Салхи хэмжигч</h3><div class="chips" data-k="wind"><button aria-pressed="true" data-v="150000">Тийм <small>+150 000₮</small></button><button aria-pressed="false" data-v="0">Үгүй</button></div></div>
+        <div class="opt"><h3>Батарей</h3><div class="chips" data-k="batt"><button aria-pressed="true" data-v="0">Стандарт</button><button aria-pressed="false" data-v="300000">Том, 2 дахин нөөцтэй <small>+300 000₮</small></button></div></div>
+        <div class="qty">
+          <div class="step"><button id="minus" aria-label="Хасах">−</button><span id="q" aria-live="polite">3</span><button id="plus" aria-label="Нэмэх">+</button></div>
+          <button class="cta" id="gift">Худалдан авах</button>
+        </div>
+        <p class="cart" id="cart" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="em-perks">
+    <div class="wrap">
+      <h2>Ой модонд авчрах ашиг тус</h2>
+      <div class="perks" id="perks"></div>
+    </div>
+  </section>
+
+  <section class="band" id="em-bugs">
+    <div class="wrap">
+      <h2>Шавжны үржлийг хэрхэн мэддэг вэ</h2>
+      <div class="bugs">
+        <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#dcefe3"/><ellipse cx="28" cy="32" rx="8" ry="11" fill="#1f6f4a"/><circle cx="28" cy="19" r="5" fill="#1f6f4a"/><path d="M20 27l-7-4M36 27l7-4M20 35h-8M36 35h8" stroke="#1f6f4a" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Шавж үржинэ</h3><p>Хортон шавж үржих үедээ бие биеэ дуудах тусгай үнэр ялгаруулдаг.</p></div>
+        <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#ffd6e0"/><path d="M14 36c5-6 9 6 14 0s9 6 14 0M14 26c5-6 9 6 14 0s9 6 14 0" fill="none" stroke="#b3123a" stroke-width="3" stroke-linecap="round"/></svg><h3>Үнэр тархана</h3><p>Тэр үнэр ойн агаарт тархаж, станц хүртэл хүрнэ.</p></div>
+        <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#e9e7df"/><rect x="18" y="14" width="20" height="28" rx="4" fill="#fff" stroke="#8a887f" stroke-width="2"/><path d="M23 19v18M28 19v18M33 19v18" stroke="#3b3a36" stroke-width="2.5" stroke-linecap="round"/></svg><h3>Станц мэдэрнэ</h3><p>Шавж мэдрэгч үнэрийг мэдэрч, хэр их байгааг өдөр бүр тэмдэглэнэ.</p></div>
+        <div><svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="#ffe3d6"/><path d="M14 40l9-9 7 5 12-16" fill="none" stroke="#ff6a2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 20h6v6" fill="none" stroke="#ff6a2b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Эрт анхааруулна</h3><p>Үнэр 7 хоног дараалан өсвөл шавж олширч байна. Мод хатаж, гал гарах эрсдэл нэмэгдэхээс өмнө мэдэгдэнэ.</p></div>
+      </div>
+      <div class="wk">
+        <h3>Нэг станцын үнэрийн түвшин, долоо хоногоор</h3>
+        <div class="bars" id="bars"></div>
+        <p class="msg" id="bmsg"></p>
+      </div>
+      <p class="note">Жишээ өгөгдөл. Шавж үнэрээр бие биеэ дууддаг нь мэдэгдэж буй зүйл. Харин станц түүнийг хэрхэн мэдрэх нь санааны түвшинд байна.</p>
+    </div>
+  </section>
+
+  <section class="band" id="em-steps">
+    <div class="wrap">
+      <h2>Гурван алхам</h2>
+      <div class="steps">
+        <div><b>1</b><p>Ойн захад шонг босгож, батарейг газарт булна. Цахилгааны утас хэрэггүй.</p></div>
+        <div><b>2</b><p>Долоо хоног бүр ойн мэдээллээ сансар руу илгээнэ.</p></div>
+        <div><b>3</b><p>AI аюултай газрыг олж, гал сөнөөгчид эрт бэлтгэнэ.</p></div>
+      </div>
+      <p class="note">Сэрэмж бол санаа шатны төсөл. Үнэ, үзүүлэлт нь урьдчилсан тооцоо. <button class="fut" data-future>Ирээдүйг өөрчил</button></p>
+    </div>
+  </section>
+  <section class="band future" id="fut-em" hidden>
+    <div class="wrap">
+      <a class="back" href="#em">← Дэлгүүр рүү буцах</a>
+      <p class="warnbar" role="note">Анхаар: энд таны хийх бүх зүйл улсын ирээдүйд хамаатай. Бодолтой, хариуцлагатай хандаарай.</p>
+      <h2 class="">Ирээдүйг өөрчлөх түлхүүр</h2>
+      <div class="story">
+        <p>Би энэ санаа дэлхийд аль хэдийн байгааг судалж мэдсэн. Тэгээд өөрөөсөө асуусан: <b>яагаад Монголд байхгүй байна вэ?</b></p>
+        <p>Хариулт нь санаа, инноваци дутсандаа биш. Хаалгыг нээх түлхүүр нь иргэн бид төрд зөв шаардлага тавьж, түүнийгээ улсын бодлогод тусгуулах явдал юм.</p>
+        <p>Үүнийг хийх 4 хэрэгсэл аль хэдийн таны гарт байна.</p>
+      </div>
+      <div class="fsites" data-sites></div>
+      <h3 class="tipsh">Хүчтэй шаардлага хэрхэн бичих вэ</h3>
+      <ol class="tips">
+        <li><b>Асуудлаа тодорхой бич.</b> Юу, хаана, хэнд нөлөөлж байгааг нэг өгүүлбэрээр.</li>
+        <li><b>Баримтаар нотол.</b> Тоо, зураг, хэмжилт. Сэрэмжийн өгөгдөл яг ийм баримт болно.</li>
+        <li><b>Шийдлээ санал болго.</b> Зөвхөн гомдол биш, юу хийхийг хүсэж байгаагаа бич.</li>
+        <li><b>Олон хүнээр дэмжүүл.</b> Хуваалц, найз нөхөд, хамт олноо урь.</li>
+        <li><b>Явцыг нь хянаж, дахин асуу.</b> Хариу ирэх хүртэл орхихгүй.</li>
+      </ol>
+    </div>
+  </section>
+  <section class="band secret" id="em-secret">
+    <div class="wrap">
+      <h2>Нууц хүрд</h2>
+      <p class="lead2">Зөвхөн танд зориулсан. Эргүүлээд үзээрэй.</p>
+      <div class="sgrid">
+        <div class="wheel" id="w2"></div>
+        <div><p class="said" id="said" aria-live="polite">Хүрд таны тухай нэг үнэнийг хэлэх гэж байна…</p><button class="cta" id="spin2">Эргүүлэх</button></div>
+      </div>
+    </div>
+  </section>
+  <footer>Сэрэмж · санааны танилцуулга, 2026 · <button class="uu" id="uuBtn">Ууганбаатар</button></footer>
+
+  <div class="ov" id="cpOv" hidden role="dialog" aria-modal="true" aria-labelledby="cpT">
+    <div class="sheet">
+      <h2 id="cpT">Тавтай морил!</h2>
+      <p id="cpP">Хүрдийг эргүүлээд хөнгөлөлтийн купоноо аваарай.</p>
+      <div class="wheel" id="w1"></div>
+      <button class="cta" id="spin1">Эргүүлэх</button>
+      <button class="link" id="cpClose">Дараа нь</button>
+    </div>
+  </div>
+  <div class="ov" id="coOv" hidden role="dialog" aria-modal="true" aria-labelledby="coT">
+    <div class="sheet" id="coBox"></div>
+  </div>
+</main>
+  <div class="ov" id="codeOv" hidden role="dialog" aria-modal="true" aria-labelledby="codeT">
+    <form class="sheet" id="codeF">
+      <h2 id="codeT">Нууц код</h2>
+      <p id="codeP">Ирээдүйг өөрчлөх хэсэг рүү орохын тулд кодоо оруулна уу.</p>
+      <input id="codeI" class="codein" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Код" placeholder="••••">
+      <p class="codeerr" id="codeE" aria-live="polite"></p>
+      <button class="cta" type="submit">Нээх</button>
+      <button class="link" type="button" data-x>Болих</button>
+    </form>
+  </div>
+  <div class="ov" id="dinOv" hidden role="dialog" aria-modal="true" aria-labelledby="dinT">
+    <div class="sheet din">
+      <h2 id="dinT">Ууганбаатартай оройн зоог</h2>
+      <p>Хүрд таны хувь заяаг шийднэ. Оройн зоогийн эрх маш ховор тохиодог.</p>
+      <div class="wheel" id="w3"></div>
+      <div class="dkeys"><span class="k1">Оройн зоог 5%</span><span class="k3">Дахин оролдох 10%</span><span class="k2">Азгүй 85%</span></div>
+      <p class="dres" id="dRes" aria-live="polite"></p>
+      <div class="letter" id="dLetter" hidden>
+        <h3>💌 Та яллаа!</h3>
+        <p>Эрхэм хатагтай,</p>
+        <p>Хувь заяаны хүрд таныг сонголоо. Ууганбаатар таныг оройн зоогонд хүндэтгэлтэйгээр урьж байна 🍷</p>
+        <p>Цаг, газрыг удахгүй товлоно.</p>
+        <p class="sig">Хүндэтгэсэн, Ууганбаатар</p>
+      </div>
+      <button class="cta" id="spin3">Хувь заяагаа эргүүлэх</button>
+      <button class="link" id="dinX">Хаах</button>
+    </div>
+  </div>
+  <div class="ov" id="warnOv" hidden role="alertdialog" aria-modal="true" aria-labelledby="warnT">
+    <div class="sheet">
+      <svg class="ok" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#ff6a2b"/><path d="M36 18v24" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="36" cy="53" r="4.5" fill="#fff"/></svg>
+      <h2 id="warnT">Анхааруулга</h2>
+      <p>Энд таны хийх бүх зүйл <b>улсын ирээдүйд хамаатай.</b> Санал, өргөдөл, дэмжлэг бүр шийдвэрт нөлөөлнө. Бодолтой, үнэн зөв, хариуцлагатай хандаарай.</p>
+      <button class="cta" id="warnOk">Ойлголоо, эхэлье</button>
+    </div>
+  </div>
+
+<script src="three.min.js"></script>
+<script src="GLTFLoader.js"></script>
+<script src="model3d.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const fmt = n => Math.round(n).toLocaleString('mn-MN').replace(/,/g, ' ');
+  const money = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' тэрбум₮' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' сая₮' : fmt(n) + '₮';
+  let dev3d = null;
+
+  // --- gate + version switch (hash: #er / #em) ---
+  let unlocked = false, wasFut = false;
+  function show() {
+    const [v, sub] = location.hash.slice(1).split('-');
+    const ok = v === 'er' || v === 'em', fut = ok && sub === 'future';
+    const page = fut && unlocked; // the civic guide is its own page: #er-future / #em-future
+    $('gate').hidden = ok;
+    $('er').hidden = v !== 'er';
+    $('em').hidden = v !== 'em';
+    for (const m of ['er', 'em']) { $(m).classList.toggle('fmode', page); $('fut-' + m).hidden = !page; }
+    // jump instantly (no smooth scroll across a long page); land on a section if the hash names one
+    const target = ok && sub && !fut && document.getElementById(v + '-' + sub);
+    if (page !== wasFut || target) requestAnimationFrame(() => target ? target.scrollIntoView({ behavior: 'instant' }) : scrollTo({ top: 0, behavior: 'instant' }));
+    wasFut = page;
+    // a remembered #..-future address without the code just shows the normal page
+    if (fut && !unlocked) try { history.replaceState(null, '', '#' + v); } catch (e) {}
+    if (v === 'er' && !page && !dev3d && window.THREE) dev3d = window.mountDevice($('c3d'));
+    if (v === 'em' && !fut && window.openCoupon) window.openCoupon();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if (b) { location.hash = b.dataset.go; show(); scrollTo(0, 0); }
+  });
+  addEventListener('hashchange', show);
+  show();
+
+  // --- exploded view ---
+  $('xp').addEventListener('click', () => {
+    const on = $('xp').getAttribute('aria-pressed') !== 'true';
+    $('xp').setAttribute('aria-pressed', on);
+    $('xp').textContent = on ? 'Угсарч харах' : 'Задлаж харах';
+    $('layers').classList.toggle('off', !on);
+    dev3d && dev3d.setExploded(on);
+  });
+
+  // --- cost calculator (men) ---
+  const UNIT = 2000000, INSTALL = 400000, SAT = 150000, KM2 = 10; // таамаг: нэг станц ≈ 10 км²
+  function calc() {
+    const a = +$('area').value, d = +$('dens').value, y = +$('yrs').value;
+    const n = Math.ceil(a / 100 * d);
+    const hw = n * UNIT, ins = n * INSTALL, sat = n * SAT * y;
+    $('areaO').textContent = fmt(a) + ' км²';
+    $('densO').textContent = d + ' станц';
+    $('yrsO').textContent = y + ' жил';
+    $('tot').textContent = money(hw + ins + sat);
+    $('brk').innerHTML = [
+      ['Станц', fmt(n) + ' ш'], ['Станцын үнэ', money(hw)], ['Суурилуулалт', money(ins)],
+      ['Дагуулын холбоо, ' + y + ' жил', money(sat)], ['1 км² тутамд, жилд', money((hw + ins + sat) / a / y)]
+    ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  }
+  ['area', 'dens', 'yrs'].forEach(id => $(id).addEventListener('input', calc));
+  calc();
+
+  // --- AI risk (men) ---
+  const cl = x => Math.max(0, Math.min(1, x));
+  const W = { T: .35, H: .30, W: .25, I: .10 };
+  const parts = (t, h, w, i) => ({ T: cl(t / 35), H: 1 - cl(h / 100), W: cl(w / 15), I: cl(i / 10) });
+  const risk = (t, h, w, i) => { const p = parts(t, h, w, i); return 100 * (W.T * p.T + W.H * p.H + W.W * p.W + W.I * p.I); };
+  console.assert(Math.round(risk(35, 0, 15, 10)) === 100 && risk(0, 100, 0, 0) === 0, 'risk bounds');
+  const band = r => r >= 75 ? ['Маш өндөр', '#d62828'] : r >= 50 ? ['Өндөр', '#ff6a2b'] : r >= 25 ? ['Дунд', '#ffd166'] : ['Бага', '#3a3f3a'];
+  function ai() {
+    const t = +$('aT').value, h = +$('aH').value, w = +$('aW').value, i = +$('aI').value;
+    $('aTO').textContent = t + ' °C'; $('aHO').textContent = h + ' %'; $('aWO').textContent = w + ' м/с'; $('aIO').textContent = i + ' / 10';
+    const p = parts(t, h, w, i), r = risk(t, h, w, i), [name, col] = band(r);
+    $('sc').textContent = Math.round(r); $('scl').textContent = name; $('scl').style.background = col;
+    $('scl').style.color = r < 25 ? '#f5f5f7' : '#0b0b0c'; $('scm').style.left = r + '%';
+    $('sw').innerHTML = [['Температур', 'T', p.T], ['Хуурайшил', 'H', p.H], ['Салхи', 'W', p.W], ['Шавж', 'I', p.I]]
+      .map(([k, key, v]) => `<dt>${k}: ${v.toFixed(2)} × ${W[key]}</dt><dd>+${(100 * v * W[key]).toFixed(1)}</dd>`).join('');
+  }
+  ['aT', 'aH', 'aW', 'aI'].forEach(id => $(id).addEventListener('input', ai));
+  ai();
+
+  // sample region: 16×9 cells, smooth dry patch + wind rising to the south + insect hotspots
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const cells = [];
+  for (let r = 0; r < 9; r++) for (let c = 0; c < 16; c++) {
+    const d = cl(.36 + .34 * Math.sin(c / 2.6 - 1) + .22 * Math.cos(r / 2 + c / 6) + (rnd() - .5) * .2);
+    const t = 14 + 22 * d, h = 75 - 60 * d, w = 3 + 9 * r / 8 + rnd() * 2, i = rnd() < .15 ? 7 + rnd() * 3 : rnd() * 4;
+    cells.push({ id: String.fromCharCode(65 + c) + (r + 1), c, r, t, h, w, v: risk(t, h, w, i) });
+  }
+  const picks = [];
+  for (const x of cells.slice().sort((a, b) => b.v - a.v)) {
+    if (picks.every(p => Math.abs(p.c - x.c) + Math.abs(p.r - x.r) >= 5)) picks.push(x);
+    if (picks.length === 3) break;
+  }
+  $('map').innerHTML = cells.map(x => {
+    const k = picks.indexOf(x);
+    return `<i class="${k >= 0 ? 'c' : ''}" style="background:${band(x.v)[1]}" title="${x.id}: оноо ${Math.round(x.v)}">${k >= 0 ? k + 1 : ''}</i>`;
+  }).join('');
+  $('crews').innerHTML = picks.map((x, k) => `<div><b>${k + 1}-р анги → ${x.id} нүд</b><span>Оноо ${Math.round(x.v)}</span> · <span>${Math.round(x.t)} °C</span> · <span>чийгшил ${Math.round(x.h)}%</span> · <span>салхи ${x.w.toFixed(1)} м/с</span></div>`).join('');
+
+  // --- shop (women) ---
+  const ico = (path, bg) => `<svg viewBox="0 0 56 56" aria-hidden="true"><rect width="56" height="56" rx="16" fill="${bg}"/>${path}</svg>`;
+  const perks = [
+    ['Галыг эрт мэднэ', 'Хуурай, халуун газрыг урьдчилан олж, гал гарахаас өмнө бэлтгэх боломж өгнө.',
+      ico('<path d="M28 12c4 7 10 11 10 19a10 10 0 0 1-20 0c0-5 3-8 5-11 1 4 3 5 5 5-1-5 0-9 0-13z" fill="#ff6a2b"/>', '#ffe3d6')],
+    ['Хортон шавьжийг илрүүлнэ', 'Шавьжны ялгаруулдаг үнэрийг мэдэрч, мод хатахаас өмнө анхааруулна.',
+      ico('<ellipse cx="28" cy="31" rx="8" ry="11" fill="#1f6f4a"/><circle cx="28" cy="18" r="5" fill="#1f6f4a"/><path d="M20 26l-7-4M36 26l7-4M20 34h-8M36 34h8M21 40l-6 5M35 40l6 5" stroke="#1f6f4a" stroke-width="2.5" stroke-linecap="round"/>', '#dcefe3')],
+    ['Мод бүрийг хамгаална', 'Нэг станц ойролцоогоор 10 км² ойг ажиглах төлөвлөгөөтэй.',
+      ico('<path d="M28 10l12 18h-7l9 12H14l9-12h-7z" fill="#1f6f4a"/><rect x="25" y="40" width="6" height="7" fill="#7a5130"/>', '#dcefe3')],
+    ['Нарнаас цэнэглэнэ', 'Цахилгааны утас, цэнэглэгч хэрэггүй. Өвлийн хүйтэнд ч ажиллахаар төлөвлөсөн.',
+      ico('<circle cx="28" cy="28" r="8" fill="#f5b400"/><path d="M28 10v6M28 40v6M10 28h6M40 28h6M15 15l4 4M37 37l4 4M15 41l4-4M37 19l4-4" stroke="#f5b400" stroke-width="3" stroke-linecap="round"/>', '#fff3cc')],
+    ['Байгальд ээлтэй', 'Жижиг, чимээгүй, амьтан ургамалд саад болохгүй.',
+      ico('<path d="M16 40c0-16 10-24 26-24 0 16-8 26-24 26" fill="#2f9e6a"/><path d="M16 42c6-8 12-14 20-20" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>', '#dcefe3')],
+    ['Иргэд оролцоно', 'Хэн ч ойдоо төхөөрөмж бэлэглэж, хамгаалалтад хувь нэмрээ оруулж болно.',
+      ico('<circle cx="21" cy="22" r="6" fill="#b3123a"/><circle cx="35" cy="22" r="6" fill="#b3123a"/><path d="M11 42c0-8 5-12 10-12s10 4 10 12zM25 42c0-8 5-12 10-12s10 4 10 12z" fill="#b3123a"/>', '#ffd6e0')]
+  ];
+  $('perks').innerHTML = perks.map(([h, p, i]) => `<div class="perk">${i}<div><h3>${h}</h3><p>${p}</p></div></div>`).join('');
+
+  // --- shop: options, coupon, checkout (women). Demo only: no payment is taken. ---
+  const BASE = 1600000, opts = { dish: 250000, wind: 150000, batt: 0 };
+  let q = 3, off = 0;
+  const unit = () => BASE + opts.dish + opts.wind + opts.batt;
+  function cart() {
+    const u = unit(), now = Math.round(u * (1 - off / 100));
+    $('q').textContent = q;
+    $('pNow').textContent = fmt(now) + '₮';
+    $('pOld').hidden = !off; $('pOld').textContent = fmt(u) + '₮';
+    $('cart').innerHTML = `${q} станц · ойролцоогоор ${q * KM2} км² ой · нийт <b>${fmt(q * now)}₮</b>`;
+  }
+  document.querySelectorAll('#em .chips').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    opts[g.dataset.k] = +b.dataset.v; cart();
+  }));
+  $('minus').addEventListener('click', () => { q = Math.max(1, q - 1); cart(); });
+  $('plus').addEventListener('click', () => { q = Math.min(99, q + 1); cart(); });
+
+  // wheel: SVG pie, spins so the chosen slice stops under the top pointer
+  function wheel(el, labels, colors, ink) {
+    const n = labels.length, R = 150, seg = 360 / n;
+    const pt = a => [150 + R * Math.sin(a * Math.PI / 180), 150 - R * Math.cos(a * Math.PI / 180)];
+    el.innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${labels.map((l, i) => {
+      const [x1, y1] = pt(i * seg), [x2, y2] = pt((i + 1) * seg);
+      return `<path d="M150,150 L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z" fill="${colors[i % colors.length]}"/>` +
+        `<text transform="rotate(${i * seg + seg / 2} 150 150)" x="150" y="52" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="${l.length > 4 ? 15 : 22}" fill="${/^#(1|b|2f)/.test(colors[i % colors.length]) ? '#fff' : ink}">${l}</text>`;
+    }).join('')}<circle cx="150" cy="150" r="22" fill="#fff" stroke="#1d1d1f" stroke-width="3"/></svg>`;
+    const svg = el.firstChild; let rot = 0;
+    return i => new Promise(done => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) svg.style.transition = 'none';
+      rot += 360 * 5 + ((360 - (i * seg + seg / 2) - rot) % 360 + 360) % 360;
+      svg.style.transform = `rotate(${rot}deg)`;
+      setTimeout(done, svg.style.transition === 'none' ? 0 : 4300);
+    });
+  }
+  const DEALS = [5, 10, 15, 20, 25, 30, 35, 50];
+  const spinCp = wheel($('w1'), DEALS.map(d => d + '%'), ['#1f6f4a', '#ffd6e0', '#2f9e6a', '#ff8fa3', '#14523a', '#ffe3d6', '#3ddc84', '#b3123a'], '#1d1d1f');
+  let cpDone = false;
+  $('spin1').addEventListener('click', async () => {
+    if (cpDone) { $('cpOv').hidden = true; return; }
+    $('spin1').disabled = true;
+    const i = Math.floor(Math.random() * DEALS.length);
+    await spinCp(i);
+    cpDone = true; off = DEALS[i]; cart();
+    $('cpT').textContent = `−${off}% хөнгөлөлт!`;
+    $('cpP').textContent = `Купон SEREM${off} таны сагсанд автоматаар нэмэгдлээ.`;
+    $('cpChip').hidden = false; $('cpChip').textContent = `Купон SEREM${off} · −${off}%`;
+    $('spin1').disabled = false; $('spin1').textContent = 'Дэлгүүр рүү орох'; $('cpClose').hidden = true;
+  });
+  $('cpClose').addEventListener('click', () => { $('cpOv').hidden = true; });
+  let cpSeen = false;
+  window.openCoupon = () => { if (!cpDone && !cpSeen) { cpSeen = true; $('cpOv').hidden = false; } };
+  if (location.hash.slice(1).split('-')[0] === 'em') openCoupon();
+
+  // checkout sheet
+  function checkout(done) {
+    const u = unit(), sub = u * q, disc = Math.round(sub * off / 100);
+    $('coBox').innerHTML = done
+      ? `<svg class="ok" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#1f6f4a"/><path d="M22 37l10 10 19-21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+         <h2 id="coT">Захиалга бүртгэгдлээ!</h2><p>Захиалгын дугаар <b>SRM-${String(Math.floor(10000 + Math.random() * 89999))}</b>. Таны ${q} станц ойролцоогоор ${q * KM2} км² ойг хамгаална. Ой танд баярлаж байна.</p>
+         <p style="font-size:14px">Энэ бол санааны үзүүлбэр. Жинхэнэ төлбөр, захиалга хийгдэхгүй.</p>
+         <button class="cta" data-close>Болсон</button>`
+      : `<h2 id="coT">Таны сагс</h2>
+         <dl class="sum"><dt>Сэрэмж станц × ${q}</dt><dd>${fmt(BASE * q)}₮</dd>
+         ${opts.dish ? `<dt>Дохио хүлээн авагч таваг</dt><dd>${fmt(opts.dish * q)}₮</dd>` : ''}
+         ${opts.wind ? `<dt>Салхи хэмжигч</dt><dd>${fmt(opts.wind * q)}₮</dd>` : ''}
+         ${opts.batt ? `<dt>Том батарей</dt><dd>${fmt(opts.batt * q)}₮</dd>` : ''}
+         ${off ? `<dt>Купон SEREM${off}</dt><dd style="color:#b3123a">−${fmt(disc)}₮</dd>` : ''}
+         <dt>Суурилуулалт</dt><dd>Үнэгүй</dd>
+         <dt class="t">Нийт</dt><dd class="t">${fmt(sub - disc)}₮</dd></dl>
+         <button class="cta" id="coGo">Захиалга баталгаажуулах</button>
+         <button class="link" data-close>Буцах</button>
+         <p style="font-size:14px">Үзүүлбэр: төлбөрийн мэдээлэл асуухгүй.</p>`;
+    $('coOv').hidden = false;
+  }
+  $('gift').addEventListener('click', () => checkout(false));
+  $('coOv').addEventListener('click', e => {
+    if (e.target.id === 'coGo') checkout(true);
+    else if (e.target.closest('[data-close]') || e.target === $('coOv')) $('coOv').hidden = true;
+  });
+  addEventListener('keydown', e => { if (e.key === 'Escape') { $('coOv').hidden = true; $('cpOv').hidden = true; $('dinOv').hidden = true; } });
+  cart();
+
+  // secret wheel: compliments drawn from a shuffled bag, so none repeats until all were shown
+  const COMP = ["Та өнөөдөр үнэхээр үзэсгэлэнтэй харагдаж байна.", "Таны инээмсэглэл энэ танхимыг гэрэлтүүлж байна.", "Та гайхалтай харагдаж байна, нүд салгамааргүй.", "Ийм дур булаам хүнтэй уулзана гэж бодоогүй.", "Таны нүд одод шиг гялалзаж байна.", "Та энэ танхимын хамгийн гоё хүн.", "Таны хувцас танд яг л зориулж хийсэн юм шиг.", "Та өнөөдөр жинхэнэ од шиг харагдаж байна.", "Таны үс өнөөдөр төгс байна.", "Та их сэксэн харагдаж байна шүү.", "Таны өнгө төрх сэтгэл хөдөлгөм байна.", "Та гоо сайхны сэтгүүлийн нүүрэнд гарах ёстой.", "Таны дэргэд цэцэгс хүртэл ичнэ.", "Таны инээд дуу шиг аятайхан.", "Та үнэхээр дэгжин хүн юм.", "Та өнөөдөр гэрэл цацруулж байна.", "Таны харц хүнийг шууд татдаг.", "Та хаана ч орсон бүх хүн эргэж харна.", "Таны загвар мэдрэмж гайхалтай.", "Та ойн хамгийн гоё цэцэг шиг.", "Таныг харахад өдөр минь гэрэлтлээ.", "Та үнэхээр сэтгэл татам.", "Таны инээмсэглэлийг харсан хүн бүр баярлана.", "Та бол хатан хаан шиг.", "Таны гоо үзэсгэлэн дотроосоо гэрэлтэж байна.", "Та өнөөдөр сая долларын хүн шиг харагдаж байна.", "Таны алхаа хүртэл гоолог.", "Та энэ илтгэлийн хамгийн гайхалтай үзэгч.", "Таны энерги бүхэл танхимыг хөгжөөж байна.", "Та үнэхээр ухаалаг, үзэсгэлэнтэй хослолтой.", "Таныг харсан толь хүртэл баярладаг байх.", "Та бол алхаж яваа урлагийн бүтээл.", "Таны дуу хоолой аялгуу шиг сайхан.", "Та өнөөдөр тод, тансаг харагдаж байна.", "Таны нүдний харц зүрх хайлуулна.", "Та үнэхээр өвөрмөц сэтгэл татам.", "Таны ганц инээмсэглэл бүхэл өдрийг засна.", "Та хэнээс ч илүү гоё.", "Та ойг хамгаалахаас гадна зүрхийг ч эзэлдэг.", "Таны дэгжин байдал жинхэнэ загвар өмсөгч шиг.", "Та энэ хотын хамгийн гоё хүн байж магадгүй.", "Таны дулаахан харц нарнаас ч илүү.", "Та өнөөдөр онцгой гоо сайхантай байна.", "Таны царай нар мандахаас ч гоё.", "Та үнэхээр гоо үзэсгэлэнтэй, бас эелдэг.", "Та хаан ширээнд суух ёстой гоо бүсгүй.", "Таны дэргэд байхад хүн бүр аз жаргалтай болно.", "Та гайхамшигтай, үүнийг бүү март.", "Танд ямар ч өнгө зохино.", "Та гарцаагүй дур булаам.", "Таны инээмсэглэл ойн галаас ч илүү халуун.", "Та бол энэ өрөөний гэрэл.", "Таны гоо сайхан цаг агаар шиг тогтворгүй биш, үргэлж төгс.", "Та өнөөдөр гайхалтай, маргааш бүр ч илүү.", "Танд хэн ч дурлахаар.", "Та үнэхээр тансаг, тансаг, тансаг.", "Таны нүд хамгийн гоё хоёр од.", "Та ухаалаг, хүчтэй, бас гоё.", "Таныг харсан хүн бүр инээмсэглэдэг.", "Та зүрхний хурдыг нэмэгдүүлдэг хүн.", "Таны дотоод гоо сайхан гадна талд чинь гэрэлтэж байна.", "Та бол хүн бүрийн мөрөөддөг хүн.", "Та өнөөдөр загварын шоунаас ирсэн юм шиг.", "Таны өөртөө итгэх итгэл маш сэтгэл татам.", "Та байгаа газар үргэлж хаврын цаг.", "Та бол жинхэнэ гоо бүсгүй.", "Таны энгийн байдал хүртэл гоё.", "Та ертөнцийг илүү гоё газар болгодог.", "Таны нэг харц мянган үгнээс илүү.", "Та үнэхээр гялалзсан од.", "Та бол сарны гэрэл шиг зөөлөн, гоё.", "Таны сэтгэл, гоо сайхан хоёулаа алт.", "Таныг харахад зүрх хүчтэй цохилно.", "Та үнэхээр сайхан, үүнийг бүх хүн мэднэ.", "Та гэрэл зурагт ч, бодит амьдралд ч төгс.", "Таны инээмсэглэл миний хамгийн дуртай зүйл боллоо.", "Та гайхалтай гоо сайхантай, бас ухаантай.", "Та эрч хүчтэй, гоо үзэсгэлэнтэй, давтагдашгүй.", "Та өнөөдрийн хамгийн азтай эргүүлэгч, бас хамгийн гоё нь.", "Та бол ой мод шиг амьд, гоо үзэсгэлэнтэй."];
+  console.assert(COMP.length >= 50 && new Set(COMP).size === COMP.length, 'compliments unique');
+  let bag = [], lastC = '';
+  const nextC = () => {
+    if (!bag.length) { bag = COMP.slice(); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } if (bag[bag.length - 1] === lastC) bag.unshift(bag.pop()); }
+    return lastC = bag.pop();
+  };
+  const spinS = wheel($('w2'), ['♥', '★', '♥', '✿', '♥', '★', '♥', '✿'], ['#ff8fa3', '#ffd6e0', '#b3123a', '#ffe3d6', '#ff8fa3', '#ffd6e0', '#b3123a', '#ffe3d6'], '#1d1d1f');
+  // love burst: emoji hearts and flowers explode from the wheel, then rain down; pink flash
+  const LOVE = ['💖', '❤️', '💕', '🌸', '🌹', '🌷', '💗', '✨', '😍', '💐'];
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function particle(x, y, dx, dy, dur, delay, size) {
+    const e = document.createElement('span');
+    e.className = 'fx'; e.textContent = LOVE[Math.floor(Math.random() * LOVE.length)]; e.style.fontSize = size + 'px';
+    document.body.appendChild(e);
+    const r = (Math.random() - .5) * 720;
+    e.animate([
+      { transform: `translate(${x}px,${y}px) scale(.3) rotate(0deg)`, opacity: 1 },
+      { transform: `translate(${x + dx * .6}px,${y + dy * .6}px) scale(1.2) rotate(${r / 2}deg)`, opacity: 1, offset: .5 },
+      { transform: `translate(${x + dx}px,${y + dy + 160}px) scale(.9) rotate(${r}deg)`, opacity: 0 }
+    ], { duration: dur, delay, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }).onfinish = () => e.remove();
+  }
+  function burst(el = $('w2')) {
+    if (calm()) return;
+    const b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    const f = document.createElement('div'); f.className = 'flash';
+    f.style.setProperty('--x', x + 'px'); f.style.setProperty('--y', y + 'px');
+    document.body.appendChild(f);
+    f.animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 0 }], { duration: 1200 }).onfinish = () => f.remove();
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2, d = 160 + Math.random() * Math.max(innerWidth, innerHeight) * .45;
+      particle(x - 14, y - 14, Math.cos(a) * d, Math.sin(a) * d, 1600 + Math.random() * 1200, Math.random() * 200, 20 + Math.random() * 26);
+    }
+    for (let i = 0; i < 40; i++) // rain from the top of the screen
+      particle(Math.random() * innerWidth, -40, (Math.random() - .5) * 120, innerHeight * (.6 + Math.random() * .4), 2600 + Math.random() * 1600, 300 + Math.random() * 1500, 18 + Math.random() * 22);
+  }
+  function trickle() { // a few hearts float up while the wheel spins
+    if (calm()) return;
+    const b = $('w2').getBoundingClientRect();
+    for (let i = 0; i < 18; i++)
+      particle(b.left + Math.random() * b.width, b.bottom - 20, (Math.random() - .5) * 80, -(200 + Math.random() * 200) - 160, 1800, i * 220, 16 + Math.random() * 12);
+  }
+  $('spin2').addEventListener('click', async () => {
+    $('spin2').disabled = true;
+    $('w2').classList.add('spinning'); trickle();
+    await spinS(Math.floor(Math.random() * 8));
+    $('w2').classList.remove('spinning'); burst();
+    const el = $('said'); el.classList.remove('pop'); void el.offsetWidth;
+    el.textContent = nextC(); el.classList.add('pop');
+    $('spin2').disabled = false; $('spin2').textContent = 'Дахин эргүүлэх';
+  });
+
+
+  // --- "Ирээдүйг өөрчил": code-gated civic guide (code is a show gimmick, not security) ---
+  const SITES = [
+    { name: 'Нийтийн өргөдлийн систем', url: 'https://petition.parliament.mn/', img: 'shot-petition.jpg',
+      what: 'Улсын Их Хурал руу нийтийн өргөдөл гаргаж, бусад иргэдээр гарын үсэг зуруулж дэмжүүлнэ. Өргөдөл шат дамжлагаар явж, хангалттай дэмжлэг авбал УИХ-д хэлэлцэгдэнэ.',
+      steps: ['"Нэвтрэх" товчоор бүртгэлээрээ нэвтэрнэ.', '"Өргөдөл санаачлах" дээр дарж, асуудал ба шийдлээ тодорхой бичнэ.', 'Өргөдлөө хуваалцаж, бусдаар "Дэмжиж гарын үсэг зурах"-ыг хүснэ.', '"Нэгдүгээр шат", "Хоёрдугаар шат" гэх мэт явцыг нь хянана.'],
+      ex: 'Жишээ: Ойн түймрийг эрт мэдэх мэдрэгчийн сүлжээг улсын төсөвт тусгах өргөдөл.' },
+    { name: 'Засгийн газрын цахим талбар', url: 'https://e-zasag.mn/', img: 'shot-e-zasag.jpg',
+      what: 'Засгийн газарт санал санаачилга гаргаж, иргэдийн дэмжлэг цуглуулна. Сайт дээр харагдаж буйгаар санаачилга бүр 30 хоногт 100 000 дэмжлэг авах зорилттой. Санал асуулгад оролцох, Ерөнхий сайдаас асуух боломжтой.',
+      steps: ['"Нэвтрэх" товчоор нэвтэрнэ.', '"Иргэдийн санал, санаачилга" хэсэгт санаачилгаа бичнэ, эсвэл бусдынхыг "Дэмжих".', '"Санал асуулга" хэсэгт оролцоно.', '"Ерөнхий сайдаас АСУУЯ" хэсгээр асуултаа илгээнэ.'],
+      ex: 'Жишээ: Ойн бүсийн аймгуудад галын эрт сэрэмжлүүлгийн станцыг туршилтаар байршуулах санаачилга.' },
+    { name: 'Хуулийн төсөлд санал өгөх', url: 'https://d.parliament.mn/', img: 'shot-d-parliament.jpg',
+      what: 'УИХ-ын гишүүд, Засгийн газрын боловсруулж буй хуулийн төслүүдийг уншиж, батлагдахаас өмнө саналаа өгнө. Өргөн мэдүүлсэн төсөл, батлагдсан хуулиудыг ч эндээс үзнэ.',
+      steps: ['"Боловсруулж буй төслүүд" хэсэгт "ой", "гал", "гамшиг" гэх мэтээр хайна.', 'Төслийг уншаад "Санал өгөх" дарж саналаа бичнэ.', '"Сургалт, зөвлөмж" хэсгээс үр дүнтэй санал бичих аргыг үзнэ.'],
+      ex: 'Жишээ: Ой, гамшгаас хамгаалах хуулийн төсөлд мэдрэгчээр эрт сэрэмжлүүлэх заалт нэмэх санал.' },
+    { name: '11-11 Иргэдтэй харилцах төв', url: 'https://11-11.mn/', img: 'shot-11-11.jpg',
+      what: 'Төрийн байгууллагад санал, хүсэлт, өргөдөл, гомдлоо хүргэнэ. Шийдвэрлэлтийн явцыг нь хянаж болно.',
+      steps: ['11-11 дугаарт залгах, эсвэл дуут шуудан үлдээх.', '1111@gov.mn хаягаар и-мэйл бичих, эсвэл Facebook хуудсаар хандах.', 'E-Mongolia, апп, киоск, 11-11.mn вэбээр өргөдөл илгээх.', 'Өргөдлийнхөө шийдвэрлэлтийн явцыг системээс харах.'],
+      ex: 'Жишээ: Танай нутагт ойн түймрийн эрсдэл нэмэгдсэнийг мэдээлж, арга хэмжээ авахыг хүсэх.' }
+  ];
+  const siteHTML = SITES.map(x => `<article class="fsite">
+      <a href="${x.url}" target="_blank" rel="noopener"><img src="${x.img}" alt="${x.name} сайтын нүүр хуудас" loading="lazy"></a>
+      <div><h3>${x.name}</h3><a class="url" href="${x.url}" target="_blank" rel="noopener">${x.url.replace('https://', '').replace(/\/$/, '')}</a>
+      <p class="what">${x.what}</p><ol>${x.steps.map(t => `<li>${t}</li>`).join('')}</ol>
+      <p class="ex">${x.ex}</p><a class="go" href="${x.url}" target="_blank" rel="noopener">Сайт руу орох</a></div></article>`).join('');
+  document.querySelectorAll('[data-sites]').forEach(el => el.innerHTML = siteHTML);
+  const CODE = '0838';
+  const curV = () => location.hash.slice(1).split('-')[0];
+  const revealFuture = () => { location.hash = curV() + '-future'; show(); }; // show() too: hashchange does not fire when the hash is unchanged
+  let codeMode = 'future';
+  window.openCode = (mode = 'future') => {
+    codeMode = mode;
+    $('codeP').textContent = mode === 'dinner' ? 'Ууганбаатарын нууц хүрдийг нээх кодоо оруулна уу.' : 'Ирээдүйг өөрчлөх хэсэг рүү орохын тулд кодоо оруулна уу.';
+    $('codeI').value = ''; $('codeE').textContent = ''; $('codeOv').hidden = false; $('codeI').focus();
+  };
+  document.querySelectorAll('[data-future]').forEach(b => b.addEventListener('click', () => unlocked ? revealFuture() : openCode('future')));
+  $('codeF').addEventListener('submit', e => {
+    e.preventDefault();
+    const val = $('codeI').value.trim();
+    if (codeMode === 'dinner' && val === '1720') { $('codeOv').hidden = true; $('dinOv').hidden = false; }
+    else if (codeMode === 'future' && val === CODE) { unlocked = true; $('codeOv').hidden = true; $('warnOv').hidden = false; $('warnOk').focus(); }
+    else { const f = $('codeF'); $('codeE').textContent = 'Код буруу байна. Дахин оролдоно уу.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); $('codeI').select(); }
+  });
+  $('codeF').querySelector('[data-x]').addEventListener('click', () => { $('codeOv').hidden = true; });
+  $('warnOk').addEventListener('click', () => { $('warnOv').hidden = true; revealFuture(); });
+
+
+  // --- Ууганбаатар dinner wheel (women footer, code 1720) ---
+  // Drawn: dinner 5%, retry 10%, "unlucky" 85%. Real outcome: dinner 20%, retry 80%, never "unlucky",
+  // so landing on the thin retry slice feels like luck.
+  const DIN_P = 0.2;
+  const KINDS = { d: 18, r: 18, u: 51 }; // degrees: 1×18 (5%) + 2×18 (10%) + 6×51 (85%)
+  const slices = []; let acc = -KINDS.d / 2;
+  for (const k of 'duururuuu') { slices.push({ k, a0: acc, w: KINDS[k] }); acc += KINDS[k]; }
+  console.assert(Math.abs(acc + KINDS.d / 2 - 360) < 1e-9 && slices.filter(x => x.k === 'u').length === 6, 'dinner wheel');
+  {
+    const R = 150, pt = a => [150 + R * Math.sin(a * Math.PI / 180), 150 - R * Math.cos(a * Math.PI / 180)];
+    const FILL = { d: '#ffd166', r: '#ff8fa3', u: ['#7a0c27', '#5a0a1e'] }, TXT = { d: '🍷', r: '↻', u: 'Азгүй' };
+    let ui = 0;
+    $('w3').innerHTML = `<svg viewBox="0 0 300 300" aria-hidden="true">${slices.map(sl => {
+      const [x1, y1] = pt(sl.a0), [x2, y2] = pt(sl.a0 + sl.w), mid = sl.a0 + sl.w / 2;
+      const fill = sl.k === 'u' ? FILL.u[ui++ % 2] : FILL[sl.k];
+      return `<path d="M150,150 L${x1},${y1} A${R},${R} 0 0 1 ${x2},${y2} Z" fill="${fill}" stroke="#1a0710" stroke-width="1"/>` +
+        `<text transform="rotate(${mid} 150 150)" x="150" y="${sl.k === 'u' ? 52 : 24}" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="${sl.k === 'u' ? 15 : 14}" fill="${sl.k === 'u' ? '#ffd6e0' : '#2a0b12'}">${TXT[sl.k]}</text>`;
+    }).join('')}<circle cx="150" cy="150" r="22" fill="#ffd166" stroke="#1a0710" stroke-width="3"/></svg>`;
+  }
+  const dSvg = $('w3').firstChild; let dRot = 0;
+  const LUCKY = ['Азтай байна! Дахин оролдох эрх авлаа ↻', 'Хөөх, азгүйгээс мултарлаа! Дахиад нэг эргүүл.', 'Аз таныг дагаж байна. Дахин оролдоорой!', 'Ховор эрх таарлаа! Оройн зоог ойрхон байна.', 'Ойрхон байлаа… Аз дахин нэг боломж өглөө!'];
+  $('uuBtn').addEventListener('click', () => openCode('dinner'));
+  $('dinX').addEventListener('click', () => { $('dinOv').hidden = true; });
+  $('spin3').addEventListener('click', () => {
+    $('spin3').disabled = true; $('dRes').textContent = ''; $('dRes').classList.remove('win');
+    const win = Math.random() < DIN_P;
+    const pool = slices.filter(x => x.k === (win ? 'd' : 'r'));
+    const sl = pool[Math.floor(Math.random() * pool.length)];
+    const at = sl.a0 + sl.w / 2 + (Math.random() - .5) * sl.w * .6;
+    const instant = calm();
+    dSvg.style.transition = instant ? 'none' : '';
+    dRot += 360 * 6 + ((360 - at - dRot) % 360 + 360) % 360;
+    dSvg.style.transform = `rotate(${dRot}deg)`;
+    setTimeout(() => {
+      if (win) {
+        // a win is final: show the letter, no more spins
+        $('dLetter').hidden = false; $('spin3').hidden = true; $('dinX').textContent = 'Болсон';
+        burst($('w3')); setTimeout(() => burst($('dLetter')), 500);
+        return;
+      }
+      $('dRes').textContent = LUCKY[Math.floor(Math.random() * LUCKY.length)];
+      $('spin3').disabled = false; $('spin3').textContent = 'Дахин эргүүлэх';
+    }, instant ? 0 : 4300);
+  });
+
+  // --- insect odour weeks (women), sample ---
+  const odour = [12, 14, 13, 18, 27, 41, 58, 72];
+  const mx = Math.max(...odour);
+  $('bars').innerHTML = odour.map((v, i) => `<div><i class="${i >= 4 ? 'up' : ''}" style="height:${(v / mx) * 80}%"></i>${i + 1}</div>`).join('');
+  $('bmsg').innerHTML = `5-р долоо хоногоос үнэр <b>${(odour[7] / odour[3]).toFixed(1)} дахин</b> өссөн. Энэ бүсэд шавж үржиж байна гэсэн анхааруулга очно.`;
+}
+</script>
+</body>
+</html>
